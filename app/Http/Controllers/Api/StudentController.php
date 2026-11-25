@@ -3,45 +3,86 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Student\StoreStudentRequest;
-use App\Http\Requests\Student\UpdateStudentRequest;
-use App\Http\Resources\StudentResource;
 use App\Models\Student;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
+    // Get all students
     public function index()
     {
-        return StudentResource::collection(Student::all());
+        return response()->json([
+            'data' => Student::all()
+        ]);
     }
 
-    public function store(StoreStudentRequest $request)
+    // Create a student
+    public function store(Request $request)
     {
-        $student = Student::create($request->validated());
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:students,email',
+            'phone' => 'required|string|max:20',
+            'address' => 'nullable|string',
+            'date_of_birth' => 'nullable|date',
+            'age' => 'nullable|integer|min:0',
+            'course' => 'required|string|max:255',
+        ]);
 
-        return (new StudentResource($student))
-            ->response()
-            ->setStatusCode(201);
+        $student = Student::create($validated);
+
+        return response()->json([
+            'data' => $student
+        ], 201);
     }
 
-    public function show(Student $student)
+    // Get one student
+    public function show(string $id)
     {
-        return new StudentResource($student);
+        $student = Student::findOrFail($id);
+
+        return response()->json([
+            'data' => $student
+        ]);
     }
 
-    public function update(
-        UpdateStudentRequest $request,
-        Student $student
-    ) {
-        $student->update($request->validated());
-
-        return new StudentResource($student->fresh());
-    }
-
-    public function destroy(Student $student)
+    // Update a student
+    public function update(Request $request, string $id)
     {
+        $student = Student::findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => 'sometimes|required|string|max:255',
+            'email' => [
+                'sometimes',
+                'required',
+                'email',
+                Rule::unique('students', 'email')->ignore($student->id),
+            ],
+            'phone' => 'sometimes|required|string|max:20',
+            'address' => 'nullable|string',
+            'date_of_birth' => 'nullable|date',
+            'age' => 'nullable|integer|min:0',
+            'course' => 'sometimes|required|string|max:255',
+        ]);
+
+        $student->update($validated);
+
+        return response()->json([
+            'data' => $student->fresh()
+        ]);
+    }
+
+    // Delete a student
+    public function destroy(string $id)
+    {
+        $student = Student::findOrFail($id);
+
         $student->delete();
 
-        return response()->json(null, 204);
+        return response()->json([
+            'message' => 'Student deleted successfully'
+        ]);
     }
 }
