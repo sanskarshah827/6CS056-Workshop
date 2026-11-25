@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -8,27 +7,60 @@
 
     <h1>Edit Student</h1>
 
-    <form action="{{ route('students.update', $student->id) }}" method="POST">
+    <a href="{{ route('students.index') }}">Back to Students</a>
+
+    @if($errors->any())
+        <ul style="color:red">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    @endif
+
+    <form action="{{ route('students.update', $student->id) }}"
+          method="POST">
+
         @csrf
         @method('PUT')
 
-        <label>Name:</label>
-        <input type="text" name="name" value="{{ $student->name }}" required>
-        <br><br>
+        <p>
+            <label>Name:</label><br>
+            <input type="text" name="name"
+                   value="{{ old('name', $student->name) }}" required>
+        </p>
 
-        <label>Email:</label>
-        <input type="email" name="email" value="{{ $student->email }}" required>
-        <br><br>
+        <p>
+            <label>Email:</label><br>
+            <input type="email" name="email"
+                   value="{{ old('email', $student->email) }}" required>
+        </p>
 
-        <label>Course:</label>
-        <input type="text" name="course" value="{{ $student->course }}" required>
-        <br><br>
+        <p>
+            <label>Course:</label><br>
+            <input type="text" name="course"
+                   value="{{ old('course', $student->course) }}" required>
+        </p>
+
+        <p>
+            <label>Phone:</label><br>
+            <input type="text" name="phone"
+                   value="{{ old('phone', $student->phone) }}">
+        </p>
+
+        <p>
+            <label>Address:</label><br>
+            <textarea name="address">{{ old('address', $student->address) }}</textarea>
+        </p>
+
+        <p>
+            <label>Date of Birth:</label><br>
+            <input type="date" name="date_of_birth"
+                   value="{{ old('date_of_birth', $student->date_of_birth?->format('Y-m-d')) }}">
+        </p>
 
         <button type="submit">Update Student</button>
-    </form>
 
-    <br>
-    <a href="{{ route('students.index') }}">Back to Students</a>
+    </form>
 
 </body>
 </html>
