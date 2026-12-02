@@ -1,5 +1,6 @@
 
 <x-layouts.app title="Courses">
+
     <h1>All Courses</h1>
 
     <a href="{{ route('courses.create') }}" class="btn">
@@ -30,13 +31,9 @@
                         <td>{{ $course->duration }} weeks</td>
                         <td>{{ number_format((float) $course->fee, 2) }}</td>
                         <td>{{ $course->difficulty }}</td>
-                        <td>
-                            {{ $course->is_active ? 'Active' : 'Inactive' }}
-                        </td>
-
+                        <td>{{ $course->is_active ? 'Active' : 'Inactive' }}</td>
                         <td>
                             <a href="{{ route('courses.show', $course) }}">View</a>
-
                             <a href="{{ route('courses.edit', $course) }}">Edit</a>
 
                             <x-delete-form
@@ -50,4 +47,5 @@
     @else
         <p>No courses found.</p>
     @endif
+
 </x-layouts.app>

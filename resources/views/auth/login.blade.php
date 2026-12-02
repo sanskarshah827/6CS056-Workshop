@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Login')
@@ -18,6 +17,7 @@
                 value="{{ old('email') }}"
                 required
             >
+
             @error('email')
                 <p style="color: red;">{{ $message }}</p>
             @enderror
@@ -33,6 +33,7 @@
                 name="password"
                 required
             >
+
             @error('password')
                 <p style="color: red;">{{ $message }}</p>
             @enderror
@@ -43,7 +44,8 @@
         <button type="submit">Login</button>
     </form>
 
-    <p>Don't have an account?
+    <p>
+        Don't have an account?
         <a href="{{ route('register') }}">Register here</a>
     </p>
 @endsection
